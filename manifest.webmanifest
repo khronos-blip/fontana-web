@@ -9,8 +9,14 @@
   "theme_color": "#6e236f",
   "icons": [
     {
-      "src": "/assets/fontana-logo-official.png?v=20260822",
-      "sizes": "1080x1080",
+      "src": "/assets/fontana-pistacho-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/fontana-pistacho-512.png",
+      "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     }

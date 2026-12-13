@@ -9810,7 +9810,9 @@ test("SEO público es indexable y mantiene privado el panel", async ({ page, req
 
 test("los accesos de iPhone diferencian la tienda del panel", async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveAttribute("href", /fontana-logo-official\.png/);
+  await expect(page.locator('link[rel="icon"]')).toHaveAttribute("href", "assets/fontana-pistacho-48.png");
+  await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveAttribute("href", "assets/fontana-pistacho-180.png");
+  await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveAttribute("sizes", "180x180");
   await expect(page.locator('link[rel="manifest"]')).toHaveAttribute("href", "manifest.webmanifest");
   await expect(page.locator('meta[name="apple-mobile-web-app-title"]')).toHaveAttribute("content", "Fontana");
 

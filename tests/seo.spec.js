@@ -42,6 +42,27 @@ test("el build publica JavaScript versionado sin inflar el HTML principal", asyn
   expect((await stat(path.join(process.cwd(), "dist", appFile))).size).toBeGreaterThan(100_000);
 });
 
+test("las páginas públicas y el manifiesto usan los PNG transparentes de la Fonkie", async () => {
+  const manifest = JSON.parse(await readFile("dist/manifest.webmanifest", "utf8"));
+  expect(manifest.short_name).toBe("Fontana");
+  expect(manifest.icons).toEqual([192, 512].map(size => ({
+    src: `/assets/fontana-pistacho-${size}.png`, sizes: `${size}x${size}`, type: "image/png", purpose: "any"
+  })));
+  for (const size of [48, 180, 192, 512]) {
+    const icon = sharp(`dist/assets/fontana-pistacho-${size}.png`);
+    expect(await icon.metadata()).toMatchObject({ format: "png", width: size, height: size, hasAlpha: true });
+    const alpha = await icon.extractChannel("alpha").raw().toBuffer();
+    expect(alpha[0]).toBe(0);
+    expect(alpha[(size / 2) * size + size / 2]).toBe(255);
+  }
+  for (const file of ["fonkies-galletas-sin-gluten/index.html", "productos/pistacho/index.html", "privacidad/index.html", "404.html"]) {
+    const html = await readFile(path.join("dist", file), "utf8");
+    expect(html).toContain('href="/assets/fontana-pistacho-48.png"');
+    expect(html).toContain('rel="apple-touch-icon" sizes="180x180" href="/assets/fontana-pistacho-180.png"');
+    expect(html).toContain('rel="manifest" href="/manifest.webmanifest"');
+  }
+});
+
 test("el sitemap generado incluye categorías y fichas de producto", async () => {
   const sitemap = await readFile(path.join(process.cwd(), "dist/sitemap.xml"), "utf8");
   const locations = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
