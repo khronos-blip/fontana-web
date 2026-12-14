@@ -12,13 +12,13 @@
   "theme_color": "#6e236f",
   "icons": [
     {
-      "src": "/assets/fontana-pistacho-plata-192.png",
+      "src": "/assets/fontana-berenjena-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/assets/fontana-pistacho-plata-512.png",
+      "src": "/assets/fontana-berenjena-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"

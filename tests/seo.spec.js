@@ -42,24 +42,26 @@ test("el build publica JavaScript versionado sin inflar el HTML principal", asyn
   expect((await stat(path.join(process.cwd(), "dist", appFile))).size).toBeGreaterThan(100_000);
 });
 
-test("las páginas públicas y el manifiesto usan la bolsa metálica de la Fonkie sin márgenes transparentes", async () => {
+test("la tienda y el manifiesto usan el símbolo de Fontana sobre berenjena", async () => {
   const manifest = JSON.parse(await readFile("dist/manifest.webmanifest", "utf8"));
   expect(manifest.short_name).toBe("Fontana");
   expect(manifest.icons).toEqual([192, 512].map(size => ({
-    src: `/assets/fontana-pistacho-plata-${size}.png`, sizes: `${size}x${size}`, type: "image/png", purpose: "any"
+    src: `/assets/fontana-berenjena-${size}.png`, sizes: `${size}x${size}`, type: "image/png", purpose: "any"
   })));
-  for (const size of [48, 180, 192, 512]) {
-    const icon = sharp(`dist/assets/fontana-pistacho-plata-${size}.png`);
+  for (const size of [16, 32, 48, 180, 192, 512]) {
+    const icon = sharp(`dist/assets/fontana-berenjena-${size}.png`);
     expect(await icon.metadata()).toMatchObject({ format: "png", width: size, height: size, hasAlpha: false });
     const rgb = await icon.raw().toBuffer();
     for (const pixel of [0, size - 1, size * (size - 1), size * size - 1]) {
-      expect(Math.min(...rgb.subarray(pixel * 3, pixel * 3 + 3))).toBeLessThan(245);
+      expect(rgb.subarray(pixel * 3, pixel * 3 + 3).toString("hex")).toBe("441945");
     }
   }
   for (const file of ["fonkies-galletas-sin-gluten/index.html", "productos/pistacho/index.html", "privacidad/index.html", "404.html"]) {
     const html = await readFile(path.join("dist", file), "utf8");
-    expect(html).toContain('href="/assets/fontana-pistacho-plata-48.png"');
-    expect(html).toContain('rel="apple-touch-icon" sizes="180x180" href="/assets/fontana-pistacho-plata-180.png"');
+    for (const size of [16, 32, 48]) {
+      expect(html).toContain(`rel="icon" type="image/png" sizes="${size}x${size}" href="/assets/fontana-berenjena-${size}.png"`);
+    }
+    expect(html).toContain('rel="apple-touch-icon" sizes="180x180" href="/assets/fontana-berenjena-180.png"');
     expect(html).toContain('rel="manifest" href="/manifest.webmanifest"');
   }
 });
