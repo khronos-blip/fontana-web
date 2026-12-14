@@ -26,14 +26,29 @@ test.describe("Agregar Fontana a Inicio en iPhone", () => {
     await expect(button).toBeHidden();
   });
 
-  test("el botón, WhatsApp y el carrito caben sin superponerse", async ({ page }) => {
+  test("el botón ocupa una línea y conserva su zona táctil sin tapar WhatsApp ni el carrito", async ({ page }) => {
     await page.addInitScript(() => {
       Object.defineProperty(navigator, "standalone", { value: false });
     });
     await page.goto("/");
     await page.evaluate(() => document.fonts.ready);
-    for (const width of [320, 390, 430]) {
+    for (const width of [320, 356, 390, 430, 768]) {
       await page.setViewportSize({ width, height: 844 });
+      const install = page.locator("#installButton");
+      await expect(install).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+      await expect(install).toHaveCSS("border-top-width", "0px");
+      const layout = await install.evaluate(button => {
+        const label = document.createRange();
+        label.selectNodeContents(button);
+        return {
+          lines: label.getClientRects().length,
+          height: button.getBoundingClientRect().height,
+          clipped: button.scrollWidth > button.clientWidth
+        };
+      });
+      expect(layout.lines).toBe(1);
+      expect(layout.clipped).toBe(false);
+      expect(layout.height).toBeGreaterThanOrEqual(44);
       const boxes = [];
       for (const id of ["installButton", "whatsappChatLink", "cartButton"]) {
         const control = page.locator(`#nav #${id}`);

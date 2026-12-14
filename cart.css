@@ -68,18 +68,18 @@
 
 /* The install action shares the first row with the brand, WhatsApp and cart. */
 #installButton {
-  display:flex;align-items:center;justify-content:center;gap:8px;
-  justify-self:center;min-height:44px;max-width:100%;padding:7px 15px;
-  border:1px solid rgba(79,22,81,.16);border-radius:22px;
-  background:rgba(255,255,255,.62);color:var(--plum-dark);
-  font:700 13px/1.18 'DM Sans',sans-serif;text-wrap:balance;
+  display:inline-grid;grid-auto-flow:column;align-items:center;justify-content:center;gap:5px;
+  justify-self:center;width:max-content;max-width:100%;min-height:44px;padding:3px 0;
+  appearance:none;border:0;background:transparent;color:#704871;
+  font:500 12px/1.25 'DM Sans',sans-serif;text-wrap:balance;transition-property:color;
 }
 #installButton::before {
-  content:"";flex:0 0 17px;height:17px;border:1.6px solid;border-radius:5px;
-  background:linear-gradient(currentColor,currentColor) center/9px 1.5px no-repeat,
-             linear-gradient(currentColor,currentColor) center/1.5px 9px no-repeat;
+  content:"";width:10px;height:10px;
+  background:linear-gradient(currentColor,currentColor) center/100% 1px no-repeat,
+             linear-gradient(currentColor,currentColor) center/1px 100% no-repeat;
 }
-#installButton:hover,#installButton:focus-visible{background:white;border-color:var(--plum)}
+#installButton:hover,#installButton:focus-visible{color:var(--plum-dark);text-decoration:underline;text-underline-offset:3px}
+#installButton:focus-visible{outline:2px solid var(--plum)}
 #installButton:disabled{cursor:wait}
 @media(max-width:960px) {
   #nav .nav-inner{grid-template-columns:auto minmax(0,1fr) auto;column-gap:6px}
@@ -87,18 +87,18 @@
   #installButton{grid-row:1;grid-column:2}
 }
 @media(max-width:435px) {
-  #installButton{font-size:12px;padding:5px 9px;gap:6px}
+  #installButton{font-size:11.5px}
 }
 @media(max-width:355px) {
+  #nav .nav-inner{column-gap:3px}
   #nav .nav-links{gap:5px;letter-spacing:0}
   #nav .nav-links a{padding-inline:3px}
-  #installButton{font-size:11.5px;padding-inline:5px}
+  #installButton{font-size:11px;letter-spacing:-.01em}
   #installButton::before{display:none}
 }
 @media(min-width:961px) and (max-width:1120px) {
   #nav .nav-inner:has(#installButton:not([hidden])){gap:12px}
   #nav .nav-inner:has(#installButton:not([hidden])) .nav-links{gap:12px}
-  #installButton{max-width:174px}
 }
 body:has(#installDialog[open]){overflow:hidden}
 #installDialog {
