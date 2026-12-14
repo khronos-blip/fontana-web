@@ -42,23 +42,24 @@ test("el build publica JavaScript versionado sin inflar el HTML principal", asyn
   expect((await stat(path.join(process.cwd(), "dist", appFile))).size).toBeGreaterThan(100_000);
 });
 
-test("las páginas públicas y el manifiesto usan los PNG transparentes de la Fonkie", async () => {
+test("las páginas públicas y el manifiesto usan la bolsa metálica de la Fonkie sin márgenes transparentes", async () => {
   const manifest = JSON.parse(await readFile("dist/manifest.webmanifest", "utf8"));
   expect(manifest.short_name).toBe("Fontana");
   expect(manifest.icons).toEqual([192, 512].map(size => ({
-    src: `/assets/fontana-pistacho-${size}.png`, sizes: `${size}x${size}`, type: "image/png", purpose: "any"
+    src: `/assets/fontana-pistacho-plata-${size}.png`, sizes: `${size}x${size}`, type: "image/png", purpose: "any"
   })));
   for (const size of [48, 180, 192, 512]) {
-    const icon = sharp(`dist/assets/fontana-pistacho-${size}.png`);
-    expect(await icon.metadata()).toMatchObject({ format: "png", width: size, height: size, hasAlpha: true });
-    const alpha = await icon.extractChannel("alpha").raw().toBuffer();
-    expect(alpha[0]).toBe(0);
-    expect(alpha[(size / 2) * size + size / 2]).toBe(255);
+    const icon = sharp(`dist/assets/fontana-pistacho-plata-${size}.png`);
+    expect(await icon.metadata()).toMatchObject({ format: "png", width: size, height: size, hasAlpha: false });
+    const rgb = await icon.raw().toBuffer();
+    for (const pixel of [0, size - 1, size * (size - 1), size * size - 1]) {
+      expect(Math.min(...rgb.subarray(pixel * 3, pixel * 3 + 3))).toBeLessThan(245);
+    }
   }
   for (const file of ["fonkies-galletas-sin-gluten/index.html", "productos/pistacho/index.html", "privacidad/index.html", "404.html"]) {
     const html = await readFile(path.join("dist", file), "utf8");
-    expect(html).toContain('href="/assets/fontana-pistacho-48.png"');
-    expect(html).toContain('rel="apple-touch-icon" sizes="180x180" href="/assets/fontana-pistacho-180.png"');
+    expect(html).toContain('href="/assets/fontana-pistacho-plata-48.png"');
+    expect(html).toContain('rel="apple-touch-icon" sizes="180x180" href="/assets/fontana-pistacho-plata-180.png"');
     expect(html).toContain('rel="manifest" href="/manifest.webmanifest"');
   }
 });

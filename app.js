@@ -4,6 +4,126 @@
   const config = window.FONTANA_CONFIG || {};
   const $ = (selector, context = document) => context.querySelector(selector);
   const $$ = (selector, context = document) => [...context.querySelectorAll(selector)];
+
+  // Register before waiting for the catalogue. The browser can offer installation only once per event.
+  function setupHomeScreen() {
+    const button = $("#installButton");
+    if (!button || window.self !== window.top) return;
+    const standalone = matchMedia("(display-mode: standalone), (display-mode: minimal-ui), (display-mode: window-controls-overlay)");
+    const ios = /iPhone|iPad|iPod/.test(navigator.userAgent)
+      || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+    const android = /Android/i.test(navigator.userAgent);
+    const key = "fontana-home-screen-v1";
+    let promptEvent = null;
+    let confirmed = false;
+    let installed = false;
+    let dialog;
+
+    function remember(value) {
+      confirmed = value;
+      try {
+        if (value) localStorage.setItem(key, "yes");
+        else localStorage.removeItem(key);
+      } catch { /* Private browsing may allow only an in-memory preference. */ }
+    }
+    function render() {
+      button.hidden = Boolean(navigator.standalone || standalone.matches || installed || confirmed
+        || (!ios && !android && !promptEvent));
+      if (button.hidden && dialog?.open) dialog.close();
+    }
+    function onInstalled() {
+      promptEvent = null;
+      remember(true);
+      render();
+    }
+    async function detect() {
+      try { confirmed = localStorage.getItem(key) === "yes" || confirmed; } catch {}
+      if (navigator.standalone || standalone.matches) return onInstalled();
+      if (navigator.getInstalledRelatedApps) {
+        try {
+          const apps = await navigator.getInstalledRelatedApps();
+          installed = apps.some(app => app.platform === "webapp" &&
+            (!app.url || new URL(app.url, location.href).href === $('link[rel="manifest"]').href));
+        } catch { /* An unsupported check must not block the manual steps. */ }
+      }
+      render();
+    }
+    function showInstructions() {
+      if (!dialog) {
+        dialog = document.createElement("dialog");
+        dialog.id = "installDialog";
+        dialog.setAttribute("aria-labelledby", "installTitle");
+        const steps = ios ? `
+          <li>En Safari, toca <strong>Compartir</strong> <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 15V2m-4 4 4-4 4 4M7 10H4v11h16V10h-3"/></svg>. Si no lo ves, toca <strong>Más (…)</strong> primero.</li>
+          <li>Desliza hacia arriba y elige <strong>Agregar a Inicio</strong>.</li>
+          <li>Si aparece <strong>Abrir como app web</strong>, actívalo. Toca <strong>Agregar</strong>.</li>` : `
+          <li>En Chrome, toca <strong>Más&nbsp;(⋮)</strong>.</li>
+          <li>Elige <strong>Agregar a la pantalla principal</strong> o <strong>Instalar y crear acceso directo</strong>.</li>
+          <li>Confirma con <strong>Instalar</strong> o <strong>Agregar</strong>.</li>`;
+        dialog.innerHTML = `
+          <button type="button" class="install-close" aria-label="Cerrar" autofocus>×</button>
+          <img src="${$('link[rel="apple-touch-icon"]').href}" width="74" height="74" alt="">
+          <h2 id="installTitle">Fontana en tu inicio</h2>
+          <ol>${steps}</ol>
+          <button type="button" class="install-done">Ya lo agregué</button>`;
+        document.body.append(dialog);
+        dialog.addEventListener("close", () => {
+          if (!button.hidden && !dialog.open) button.focus({ preventScroll: true });
+        });
+        $(".install-close", dialog).addEventListener("click", () => dialog.close());
+        $(".install-done", dialog).addEventListener("click", () => {
+          onInstalled();
+          $("#nav .brand").focus({ preventScroll: true });
+        });
+        dialog.addEventListener("click", event => {
+          if (event.target !== dialog) return;
+          const rect = dialog.getBoundingClientRect();
+          if (event.clientX < rect.left || event.clientX > rect.right
+            || event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
+        });
+      }
+      if (!dialog.open) dialog.showModal();
+    }
+    window.addEventListener("beforeinstallprompt", event => {
+      if (typeof event.prompt !== "function") return;
+      event.preventDefault();
+      // A fresh native offer also covers reinstalling after removal.
+      promptEvent = event;
+      installed = false;
+      remember(false);
+      render();
+    });
+    window.addEventListener("appinstalled", onInstalled);
+    button.addEventListener("click", async () => {
+      const offer = promptEvent;
+      if (!offer) return showInstructions();
+      promptEvent = null;
+      button.disabled = true;
+      try {
+        const result = await offer.prompt();
+        const choice = result || await offer.userChoice;
+        if (choice?.outcome === "accepted") onInstalled();
+      } catch {
+        if (ios || android) showInstructions();
+      } finally {
+        button.disabled = false;
+        render();
+      }
+    });
+    standalone.addEventListener?.("change", detect);
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && navigator.getInstalledRelatedApps) detect();
+    });
+    window.addEventListener("pageshow", event => { if (event.persisted) detect(); });
+    window.addEventListener("storage", event => {
+      if (event.key !== key) return;
+      confirmed = event.newValue === "yes";
+      render();
+    });
+    detect();
+  }
+  setupHomeScreen();
+
   function containDialogFocus(event, dialog) {
     if (event.key !== "Tab" || event.defaultPrevented || !dialog) return;
     const controls = $$("button, a[href], input, select, textarea, summary, [tabindex]", dialog)

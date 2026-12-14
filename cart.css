@@ -65,6 +65,67 @@
 .skip-menu:focus{transform:none}
 .cart-bag-icon{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .hero .hero-scroll{width:auto;min-height:44px;height:auto;padding:9px 16px;border-radius:999px;display:flex;gap:10px;white-space:nowrap;font:700 13px 'DM Sans',sans-serif}
+
+/* The install action shares the first row with the brand, WhatsApp and cart. */
+#installButton {
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  justify-self:center;min-height:44px;max-width:100%;padding:7px 15px;
+  border:1px solid rgba(79,22,81,.16);border-radius:22px;
+  background:rgba(255,255,255,.62);color:var(--plum-dark);
+  font:700 13px/1.18 'DM Sans',sans-serif;text-wrap:balance;
+}
+#installButton::before {
+  content:"";flex:0 0 17px;height:17px;border:1.6px solid;border-radius:5px;
+  background:linear-gradient(currentColor,currentColor) center/9px 1.5px no-repeat,
+             linear-gradient(currentColor,currentColor) center/1.5px 9px no-repeat;
+}
+#installButton:hover,#installButton:focus-visible{background:white;border-color:var(--plum)}
+#installButton:disabled{cursor:wait}
+@media(max-width:960px) {
+  #nav .nav-inner{grid-template-columns:auto minmax(0,1fr) auto;column-gap:6px}
+  #nav .nav-actions{grid-column:3}
+  #installButton{grid-row:1;grid-column:2}
+}
+@media(max-width:435px) {
+  #installButton{font-size:12px;padding:5px 9px;gap:6px}
+}
+@media(max-width:355px) {
+  #nav .nav-links{gap:5px;letter-spacing:0}
+  #nav .nav-links a{padding-inline:3px}
+  #installButton{font-size:11.5px;padding-inline:5px}
+  #installButton::before{display:none}
+}
+@media(min-width:961px) and (max-width:1120px) {
+  #nav .nav-inner:has(#installButton:not([hidden])){gap:12px}
+  #nav .nav-inner:has(#installButton:not([hidden])) .nav-links{gap:12px}
+  #installButton{max-width:174px}
+}
+body:has(#installDialog[open]){overflow:hidden}
+#installDialog {
+  width:min(370px,calc(100% - 32px));max-height:calc(100dvh - 40px);margin:auto;
+  padding:28px 24px 24px;border:0;border-radius:28px;overscroll-behavior:contain;
+  color:var(--ink);background:var(--cream);box-shadow:0 24px 80px #170c2466;
+}
+#installDialog::backdrop{background:rgba(32,10,35,.6);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
+#installDialog .install-close {
+  position:absolute;top:10px;right:10px;width:44px;height:44px;border:none;
+  border-radius:50%;font-size:26px;background:transparent;color:var(--plum-dark);
+}
+#installDialog img{margin:0 auto 18px;border-radius:17px;box-shadow:0 4px 12px #43154526}
+#installDialog h2{font:700 24px/1.15 'DM Sans',sans-serif;letter-spacing:-.03em;text-align:center;color:var(--plum-dark)}
+#installDialog ol{list-style:none;margin:24px 0;padding:0;counter-reset:step;font-size:15px;line-height:1.45}
+#installDialog li{position:relative;padding-left:38px;counter-increment:step}
+#installDialog li+li{margin-top:18px}
+#installDialog li::before {
+  content:counter(step);position:absolute;left:0;top:-2px;width:27px;height:27px;
+  display:grid;place-items:center;border-radius:50%;font-size:13px;font-weight:700;
+  background:var(--lilac);color:var(--plum-dark);
+}
+#installDialog svg{vertical-align:-3px;width:19px;height:19px;fill:none;stroke:var(--plum);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#installDialog .install-done {
+  width:100%;min-height:48px;border:0;border-radius:18px;background:var(--plum);color:#fff;
+  font-weight:700;font-size:15px;padding:10px 12px;
+}
 .catalog-search{display:grid;gap:7px;max-width:440px;margin:18px 0 26px;color:#f8f1f5}
 .catalog-search label{font-size:13px;font-weight:700}.catalog-search input{min-width:0;width:100%;min-height:46px;border:1px solid rgba(248,241,245,.45);border-radius:14px;padding:10px 14px;background:rgba(248,241,245,.08);color:#fff;font:inherit;font-size:16px}
 .catalog-search input::placeholder{color:rgba(248,241,245,.72)}

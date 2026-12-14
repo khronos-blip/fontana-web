@@ -94,8 +94,8 @@ function commonHead({ title, description, canonical, image, schema, seoStyleFile
   <link rel="alternate" hreflang="es-VE" href="${escapeHtml(canonical)}">
   <link rel="alternate" hreflang="x-default" href="${escapeHtml(canonical)}">
   <meta name="apple-mobile-web-app-title" content="${escapeHtml(site.shortName)}">
-  <link rel="icon" type="image/png" sizes="48x48" href="/assets/fontana-pistacho-48.png">
-  <link rel="apple-touch-icon" sizes="180x180" href="/assets/fontana-pistacho-180.png">
+  <link rel="icon" type="image/png" sizes="48x48" href="/assets/fontana-pistacho-plata-48.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/fontana-pistacho-plata-180.png">
   <link rel="manifest" href="/manifest.webmanifest">
   <meta name="theme-color" content="#6e236f">
   <meta property="og:type" content="website">
